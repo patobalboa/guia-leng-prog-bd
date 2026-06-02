@@ -11,32 +11,25 @@
 - **Nivel 1 — Variables y Conversiones**
   - [Tema 1 — DECLARE y SET](#-tema-1--declare-y-set)
   - [Tema 2 — CONVERT y CAST](#-tema-2--convert-y-cast)
-  - [🎯 Examen recuperativo — Nivel 1](#-lo-que-podría-aparecer-en-el-examen-recuperativo--nivel-1)
 - **Nivel 2 — Decisiones**
   - [Tema 3 — IF ELSE](#-tema-3--if-else)
   - [Tema 4 — CASE](#-tema-4--case)
-  - [🎯 Examen recuperativo — Nivel 2](#-lo-que-podría-aparecer-en-el-examen-recuperativo--nivel-2)
 - **Nivel 3 — Repetición**
   - [Tema 5 — WHILE](#-tema-5--while)
-  - [🎯 Examen recuperativo — Nivel 3](#-lo-que-podría-aparecer-en-el-examen-recuperativo--nivel-3)
 - **Nivel 4 — Variables en consultas SQL**
   - [Tema 6 — Variables en SELECT](#-tema-6--variables-dentro-de-select)
   - [Tema 7 — Variables en INSERT](#-tema-7--variables-dentro-de-insert)
   - [Tema 8 — Variables en UPDATE](#-tema-8--variables-dentro-de-update)
-  - [🎯 Examen recuperativo — Nivel 4](#-lo-que-podría-aparecer-en-el-examen-recuperativo--nivel-4)
 - **Nivel 5 — Manejo de Errores**
   - [Tema 9 — TRY / CATCH](#-tema-9--try--catch)
   - [Tema 10 — TRANSACTION](#-tema-10--transaction)
-  - [🎯 Examen recuperativo — Nivel 5](#-lo-que-podría-aparecer-en-el-examen-recuperativo--nivel-5)
 - **Nivel 6 — Funciones**
   - [Tema 11 — FUNCTION](#-tema-11--function-función-escalar)
-  - [🎯 Examen recuperativo — Nivel 6](#-lo-que-podría-aparecer-en-el-examen-recuperativo--nivel-6)
 - **Nivel 7 — Procedimientos Almacenados**
   - [Tema 12 — Procedimiento básico](#-tema-12--procedimiento-almacenado-básico)
   - [Tema 13 — Parámetros de entrada](#-tema-13--parámetros-de-entrada)
   - [Tema 14 — Parámetros OUTPUT](#-tema-14--parámetros-output)
-  - [🎯 Examen recuperativo — Nivel 7](#-lo-que-podría-aparecer-en-el-examen-recuperativo--nivel-7)
-- [📋 Resumen General](#-resumen-general--todo-lo-que-necesitas-para-el-recuperativo)
+
 
 ---
 
@@ -379,20 +372,6 @@ SELECT @mensaje AS Mensaje;
 
 ---
 
-### 🎯 Lo que podría aparecer en el examen recuperativo — Nivel 1
-
-> Practica respondiendo estas preguntas como si fuera el examen:
-
-1. **¿Cuál es la diferencia entre `DECLARE` y `SET`?** ¿Cuándo se usa cada uno?
-2. Escribe el código T-SQL para declarar una variable que guarde el nombre de una asignatura y otra que guarde el número de créditos. Asígnales valores y muéstralos.
-3. Dado el siguiente código, **¿qué error tiene?** Corrígelo:
-   ```sql
-   DECLARE nombre VARCHAR(50)
-   SET @nombre = 100
-   ```
-4. Escribe una consulta que muestre el mensaje: *"El alumno tiene 75% de asistencia"*, donde el porcentaje está guardado en una variable `INT`. Usa `CAST` o `CONVERT`.
-5. ¿Para qué sirve el código `103` en `CONVERT(VARCHAR, fecha, 103)`?
-
 ---
 ---
 
@@ -644,26 +623,6 @@ INNER JOIN Alumno a ON a.AlumnoID = m.AlumnoID;
 
 ---
 
-### 🎯 Lo que podría aparecer en el examen recuperativo — Nivel 2
-
-1. Escribe un bloque IF ELSE que determine si un alumno cuya nota está en una variable `@nota DECIMAL(4,1)` está aprobado o reprobado (nota mínima: 4.0).
-2. ¿Cuál es la diferencia entre `IF ELSE` y `CASE`? ¿Cuándo usarías cada uno?
-3. Dado el siguiente código, **¿qué produce?**
-   ```sql
-   DECLARE @asistencia INT;
-   SET @asistencia = 80;
-   IF @asistencia >= 75
-   BEGIN
-       SELECT 'Aprobado por asistencia';
-   END
-   ELSE
-   BEGIN
-       SELECT 'Reprobado por asistencia';
-   END
-   ```
-4. Escribe una consulta SELECT sobre la tabla `Evaluacion` que use `CASE` para mostrar una columna `NivelNota` con los valores: `'Alto'` (nota >= 5.0), `'Medio'` (entre 4.0 y 4.9), `'Bajo'` (menor a 4.0).
-5. ¿Qué pasa si ninguna condición del CASE se cumple y no pusiste `ELSE`? El resultado será `NULL`.
-
 ---
 ---
 
@@ -809,24 +768,6 @@ SELECT @promedio AS PromedioFinal;
 > **Pista:** En lugar de sumar 1 al contador, réstale 1.
 
 ---
-
-### 🎯 Lo que podría aparecer en el examen recuperativo — Nivel 3
-
-1. ¿Qué es un bucle infinito y cómo se evita en un `WHILE`?
-2. Escribe un `WHILE` que sume los números del 1 al 10 y muestre el resultado final.
-3. Dado el código:
-   ```sql
-   DECLARE @n INT;
-   SET @n = 5;
-   WHILE @n > 0
-   BEGIN
-       SELECT @n AS Valor;
-       SET @n = @n - 1;
-   END
-   ```
-   ¿Cuántas filas produce? ¿Cuáles son los valores?
-4. ¿Qué diferencia hay entre `WHILE` e `IF`?
-5. ¿Para qué sirve `BREAK` dentro de un `WHILE`? (Salir del ciclo antes de que la condición sea falsa).
 
 ---
 ---
@@ -1009,14 +950,6 @@ WHERE EvaluacionID = @evaluacionID;
 > Escribe un UPDATE que actualice la asistencia de un alumno en la tabla `Matricula`. Guarda en variables el `MatriculaID` (valor: 3) y el nuevo porcentaje de asistencia (valor: 88). Realiza el update y luego verifica el resultado con un SELECT.
 
 ---
-
-### 🎯 Lo que podría aparecer en el examen recuperativo — Nivel 4
-
-1. Escribe una consulta que guarde en una variable el promedio de notas del alumno con ID 2 y luego lo muestre.
-2. ¿Qué pasa si un `SELECT @var = columna FROM tabla` retorna más de una fila?
-3. Escribe un bloque que inserte un nuevo alumno en la tabla `Alumno` usando variables para todos los campos.
-4. Escribe un `UPDATE` que cambie el `TipoEval` de `'Prueba 1'` a `'Control 1'` en la tabla `Evaluacion` para un `EvaluacionID` guardado en una variable.
-5. ¿Cuál es la ventaja de usar variables en un `INSERT` o `UPDATE` en lugar de valores fijos?
 
 ---
 ---
@@ -1304,20 +1237,6 @@ END CATCH
 
 ---
 
-### 🎯 Lo que podría aparecer en el examen recuperativo — Nivel 5
-
-1. ¿Qué diferencia hay entre `COMMIT` y `ROLLBACK`?
-2. ¿Para qué sirve `BEGIN TRY / BEGIN CATCH`? ¿Qué hace el `CATCH` exactamente?
-3. ¿Qué función usarías para obtener el mensaje del error dentro de un `CATCH`?
-4. Dado este código, ¿qué pasará si el segundo INSERT falla?
-   ```sql
-   BEGIN TRANSACTION;
-   INSERT INTO Alumno VALUES (100, 'Pedro', '2000-01-01', 'pedro@mail.com');
-   INSERT INTO Matricula VALUES (200, 100, 1, GETDATE(), 100);
-   COMMIT TRANSACTION;
-   ```
-5. ¿Por qué es importante usar transacciones cuando se hacen múltiples cambios relacionados en la base de datos?
-
 ---
 ---
 
@@ -1510,14 +1429,6 @@ INNER JOIN Alumno a ON a.AlumnoID = m.AlumnoID;
 
 ---
 
-### 🎯 Lo que podría aparecer en el examen recuperativo — Nivel 6
-
-1. ¿Qué devuelve una función escalar? ¿Cuántos valores puede devolver?
-2. ¿Con qué instrucción se devuelve el valor en una función?
-3. Escribe una función que reciba una nota y devuelva `1` si el alumno está aprobado (nota >= 4.0) o `0` si está reprobado.
-4. ¿Por qué se escribe `dbo.` antes del nombre de la función al usarla?
-5. ¿Cuál es la diferencia entre una función y un procedimiento almacenado?
-
 ---
 ---
 
@@ -1554,7 +1465,6 @@ CREATE PROCEDURE dbo.NombreProcedimiento
 AS
 BEGIN
     -- instrucciones SQL
-    SET NOCOUNT ON;  -- buena práctica: evita mensajes "x filas afectadas"
     
     -- código aquí
 END;
@@ -1582,8 +1492,6 @@ CREATE PROCEDURE dbo.sp_VerNotasAlumno
     @alumnoID INT   -- parámetro de entrada
 AS
 BEGIN
-    SET NOCOUNT ON;
-    
     -- Consulto las notas del alumno recibido como parámetro
     SELECT 
         a.Nombre           AS NombreAlumno,
@@ -1622,8 +1530,6 @@ CREATE PROCEDURE dbo.sp_RegistrarEvaluacion
     @nota        DECIMAL(4,1)
 AS
 BEGIN
-    SET NOCOUNT ON;
-    
     BEGIN TRY
         -- Validación: la nota debe estar entre 1.0 y 7.0
         IF @nota < 1.0 OR @nota > 7.0
@@ -1701,8 +1607,6 @@ CREATE PROCEDURE dbo.sp_PromedioAlumno
     @promedio  DECIMAL(4,2) OUTPUT -- parámetro de salida: el promedio calculado
 AS
 BEGIN
-    SET NOCOUNT ON;
-    
     -- Calculo el promedio y lo guardo en el parámetro OUTPUT
     SELECT @promedio = AVG(e.Nota)
     FROM Evaluacion e
@@ -1777,8 +1681,6 @@ CREATE PROCEDURE dbo.sp_EstadisticasAsignatura
     @reprobados   INT OUTPUT         -- salida: cantidad de reprobados
 AS
 BEGIN
-    SET NOCOUNT ON;
-    
     -- Cuento los alumnos con nota >= 4.0 (aprobados)
     SELECT @aprobados = COUNT(DISTINCT m.AlumnoID)
     FROM Evaluacion e
@@ -1832,25 +1734,6 @@ SELECT
 
 ---
 
-### 🎯 Lo que podría aparecer en el examen recuperativo — Nivel 7
-
-1. ¿Cuál es la diferencia entre una función (`FUNCTION`) y un procedimiento almacenado (`PROCEDURE`)?
-2. ¿Qué hace `SET NOCOUNT ON` dentro de un procedimiento almacenado?
-3. ¿Cómo se ejecuta un procedimiento almacenado? ¿Qué instrucción se usa?
-4. ¿Qué es un parámetro `OUTPUT` y en qué se diferencia de un parámetro de entrada normal?
-5. Escribe un procedimiento almacenado que reciba el ID de un alumno por parámetro y devuelva en un `SELECT` su nombre, su promedio de notas y su estado (Aprobado/Reprobado).
-6. Dado el siguiente SP, corrígelo:
-   ```sql
-   CREATE PROCEDURE sp_Prueba
-   @id INT,
-   @resultado VARCHAR(50) OUTPUT
-   AS
-   BEGIN
-       SELECT @resultado = Nombre FROM Alumno WHERE AlumnoID = @id
-   END
-   ```
-   Y escribe cómo lo llamarías correctamente.
-
 ---
 ---
 
@@ -1871,7 +1754,7 @@ SELECT
 
 ---
 
-## 🚀 Consejos finales para el examen
+## 🚀 Consejos finales
 
 1. **Lee el enunciado completo** antes de escribir una sola línea de código.
 2. **Identifica qué tipo de solución necesitas**: ¿variable simple? ¿IF? ¿SP con OUTPUT?
@@ -1880,12 +1763,11 @@ SELECT
 5. **Usa `BEGIN...END`** en IF y WHILE aunque sea una sola línea (evita errores tontos).
 6. En procedimientos, **no olvides la palabra `OUTPUT`** tanto en la definición como en la llamada.
 7. **Prueba mentalmente tu código**: ¿qué pasa si la condición es verdadera? ¿Y si es falsa?
-8. **Escribe comentarios**: ayudan al docente a ver que entiendes lo que haces y pueden darte puntos extra.
+8. **Escribe comentarios**: te ayudarán a organizar tus ideas y a evitar confusiones.
+9. **No te desesperes si cometes un error**: lee el mensaje de error, identifica el problema, corrige y sigue adelante.
 
 ---
 
-> **¡Ánimo!** Si llegaste hasta aquí, ya tienes las herramientas para enfrentar el examen recuperativo. Practica cada ejercicio, no te saltes ninguno, y recuerda: los errores son parte del aprendizaje. ¡Tú puedes! 💪
 
----
 
-*Guía elaborada para examen recuperativo — Lenguaje de Programación de Bases de Datos — T-SQL SQL Server 2022*
+

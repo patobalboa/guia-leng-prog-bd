@@ -1435,17 +1435,14 @@ INNER JOIN Alumno a ON a.AlumnoID = m.AlumnoID;`,
 <p style="margin-top:10px">Al final, ejecuta el SP para ver las notas del alumno con ID = 3.</p>`,
     analogy: "📋 Un procedimiento almacenado es una receta guardada en la base de datos. Lo llamas con EXEC y le pasas los ingredientes.",
     hints: [
-      "Estructura: CREATE PROCEDURE dbo.nombre @param tipo AS BEGIN SET NOCOUNT ON; ... END; GO",
-      "Se ejecuta con: EXEC dbo.sp_VerNotasAlumno @alumnoID = 3;",
-      "Recuerda poner SET NOCOUNT ON; como primera línea dentro del BEGIN"
+      "Estructura: CREATE PROCEDURE dbo.nombre @param tipo AS BEGIN ... END; GO",
+      "Se ejecuta con: EXEC dbo.sp_VerNotasAlumno @alumnoID = 3;"
     ],
     startCode: `-- Crea el procedimiento
 CREATE PROCEDURE dbo.sp_VerNotasAlumno
     @alumnoID INT
 AS
 BEGIN
-    SET NOCOUNT ON;
-    
     -- SELECT con JOINs aquí:
     
 END;
@@ -1457,8 +1454,6 @@ EXEC dbo.sp_VerNotasAlumno @alumnoID = 3;`,
     @alumnoID INT
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     SELECT
         a.Nombre        AS NombreAlumno,
         asig.Nombre     AS Asignatura,
@@ -1473,7 +1468,7 @@ END;
 GO
 
 EXEC dbo.sp_VerNotasAlumno @alumnoID = 3;`,
-    required: ["CREATE PROCEDURE","dbo.sp_VerNotasAlumno","@alumnoID","AS","BEGIN","SET NOCOUNT ON","INNER JOIN","WHERE a.AlumnoID = @alumnoID","END","GO","EXEC"]
+    required: ["CREATE PROCEDURE","dbo.sp_VerNotasAlumno","@alumnoID","AS","BEGIN","INNER JOIN","WHERE a.AlumnoID = @alumnoID","END","GO","EXEC"]
   },
 
   {
@@ -1505,8 +1500,6 @@ EXEC dbo.sp_VerNotasAlumno @alumnoID = 3;`,
     @nota        DECIMAL(4,1)
 AS
 BEGIN
-    SET NOCOUNT ON;
-    
     -- Validación de nota:
     
     
@@ -1527,8 +1520,6 @@ EXEC dbo.sp_RegistrarEvaluacion @matriculaID = 1, @tipoEval = 'Control 1', @nota
     @nota        DECIMAL(4,1)
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     IF @nota < 1.0 OR @nota > 7.0
     BEGIN
         SELECT 'Error: la nota debe estar entre 1.0 y 7.0' AS Resultado;
@@ -1575,8 +1566,6 @@ CREATE PROCEDURE dbo.sp_PromedioAlumno
     @promedio DECIMAL(4,2) OUTPUT
 AS
 BEGIN
-    SET NOCOUNT ON;
-    
     -- Calcula el promedio:
     
     
@@ -1599,8 +1588,6 @@ EXEC dbo.sp_PromedioAlumno
     @promedio DECIMAL(4,2) OUTPUT
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     SELECT @promedio = AVG(e.Nota)
     FROM Evaluacion e
     INNER JOIN Matricula m ON m.MatriculaID = e.MatriculaID
