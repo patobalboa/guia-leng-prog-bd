@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ejercicios T-SQL — Examen Recuperativo</title>
+
+<!-- CodeMirror para el editor de código -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+
+<style>
+  :root {
+    --bg:        #0f1117;
+    --sidebar:   #161b27;
+    --card:      #1e2535;
+    --card2:     #252d40;
+    --border:    #2e3a52;
+    --accent:    #4f8ef7;
+    --accent2:   #7c3aed;
+    --green:     #22c55e;
+    --red:       #ef4444;
+    --yellow:    #f59e0b;
+    --text:      #e2e8f0;
+    --muted:     #8896b0;
+    --radius:    10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #sidebar-header {
+    padding: 20px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #sidebar-header h1 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  #sidebar-header p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Barra de progreso global */
+  #progress-bar-wrap {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  #progress-track {
+    background: var(--border);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  #progress-fill {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    height: 100%;
+    border-radius: 99px;
+    transition: width .4s;
+  }
+
+  /* Lista de ejercicios */
+  #exercise-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px 0;
+  }
+
+  .level-group-title {
+    padding: 10px 16px 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .ex-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background .15s, border-color .15s;
+    font-size: 13px;
+  }
+
+  .ex-item:hover { background: rgba(79,142,247,.08); }
+
+  .ex-item.active {
+    background: rgba(79,142,247,.14);
+    border-left-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .ex-item.done .ex-icon { color: var(--green); }
+  .ex-item.done .ex-title { color: var(--muted); text-decoration: line-through; }
+
+  .ex-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+  .ex-title { flex: 1; line-height: 1.3; }
+  .ex-num {
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--border);
+    border-radius: 99px;
+    padding: 1px 7px;
+    flex-shrink: 0;
+  }
+
+  /* ── MAIN ── */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Topbar */
+  #topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--sidebar);
+    flex-shrink: 0;
+  }
+
+  #topbar h2 { font-size: 15px; font-weight: 600; flex: 1; }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .badge-level { background: rgba(79,142,247,.2); color: var(--accent); }
+  .badge-topic { background: rgba(124,58,237,.2); color: #a78bfa; }
+
+  /* Contenido dividido */
+  #content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Panel izquierdo: enunciado */
+  #panel-left {
+    width: 42%;
+    min-width: 320px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #enunciado-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  #exercise-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  #exercise-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #c8d4e8;
+  }
+
+  #exercise-desc code {
+    background: var(--card2);
+    color: #93c5fd;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: 12px;
+  }
+
+  /* Analogía */
+  .analogy-box {
+    margin-top: 16px;
+    background: rgba(245,158,11,.08);
+    border: 1px solid rgba(245,158,11,.25);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #fde68a;
+  }
+
+  .analogy-box strong { display: block; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Hints */
+  #hints-section { margin-top: 16px; }
+
+  .hint-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hint-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  .hint-item {
+    background: rgba(245,158,11,.06);
+    border-left: 3px solid var(--yellow);
+    padding: 8px 12px;
+    margin-top: 8px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: #fde68a;
+    display: none;
+  }
+
+  .hint-item.visible { display: block; }
+
+  /* Solución esperada (collapsible) */
+  #solution-toggle {
+    margin-top: 16px;
+    background: none;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #solution-toggle:hover { border-color: var(--green); color: var(--green); }
+
+  #solution-code {
+    display: none;
+    margin-top: 8px;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a5d6ff;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  /* Panel derecho: editor */
+  #panel-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #editor-header {
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #editor-wrap {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .CodeMirror {
+    height: 100% !important;
+    font-family: 'Cascadia Code', Consolas, 'Courier New', monospace !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+  }
+
+  /* Bottom bar */
+  #bottom-bar {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--sidebar);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 7px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { opacity: .88; }
+  .btn:active { transform: scale(.97); }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-ghost   { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger  { background: var(--red); color: #fff; }
+
+  #result-area {
+    flex: 1;
+    font-size: 13px;
+    padding: 6px 0;
+  }
+
+  /* Toast de resultado */
+  .result-msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    max-width: 480px;
+    animation: fadeIn .25s;
+  }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+
+  .result-ok  { background: rgba(34,197,94,.15); border:1px solid rgba(34,197,94,.35); color: #86efac; }
+  .result-err { background: rgba(239,68,68,.13); border:1px solid rgba(239,68,68,.3); color: #fca5a5; }
+  .result-warn{ background: rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.3); color: #fde68a; }
+
+  /* Navegación ejercicios */
+  .nav-btns { display: flex; gap: 8px; margin-left: auto; }
+
+  /* Confetti / done overlay */
+  #done-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+
+  #done-overlay.show { display: flex; }
+
+  #done-overlay .done-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 40px 50px;
+    max-width: 420px;
+  }
+
+  #done-overlay .done-emoji { font-size: 60px; }
+  #done-overlay h2 { font-size: 26px; margin-top: 12px; }
+  #done-overlay p  { color: var(--muted); margin-top: 8px; font-size: 14px; }
+
+  /* Reset btn */
+  #reset-progress {
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 4px;
+  }
+
+  #reset-progress:hover { color: var(--red); }
+
+  /* scrollbars */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* Mobile fallback */
+  @media (max-width: 768px) {
+    body { flex-direction: column; height: auto; overflow: auto; }
+    #sidebar { width: 100%; min-width: 0; max-height: 200px; }
+    #content { flex-direction: column; }
+    #panel-left { width: 100%; min-width: 0; max-height: 50vh; }
+    #editor-wrap { height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <h1>🎯 T-SQL Recuperativo</h1>
+    <p>SQL Server 2022 — Practica y aprueba</p>
+  </div>
+
+  <div id="progress-bar-wrap">
+    <div id="progress-label">
+      <span>Progreso</span>
+      <span id="progress-text">0 / 0</span>
+    </div>
+    <div id="progress-track">
+      <div id="progress-fill" style="width:0%"></div>
+    </div>
+    <button id="reset-progress">↺ Reiniciar progreso</button>
+  </div>
+
+  <div id="exercise-list"></div>
+</nav>
+
+<!-- ══════════ MAIN ══════════ -->
+<main id="main">
+  <div id="topbar">
+    <h2 id="ex-title-top">Cargando...</h2>
+    <span class="badge badge-level" id="badge-level">Nivel 1</span>
+    <span class="badge badge-topic" id="badge-topic">Tema</span>
+  </div>
+
+  <div id="content">
+    <!-- Panel izquierdo: enunciado -->
+    <div id="panel-left">
+      <div id="enunciado-wrap">
+        <div class="section-title">📋 Ejercicio</div>
+        <div id="exercise-title"></div>
+        <div id="exercise-desc"></div>
+        <div id="analogy-box-wrap"></div>
+        <div id="hints-section">
+          <div id="hints-list"></div>
+          <div id="hint-btn-wrap" style="margin-top:10px;"></div>
+        </div>
+        <div id="solution-wrap">
+          <button id="solution-toggle">👁 Ver solución de referencia</button>
+          <pre id="solution-code"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel derecho: editor -->
+    <div id="panel-right">
+      <div id="editor-header">
+        <span>✏️ Tu código T-SQL</span>
+        <button class="btn btn-ghost" id="clear-btn" style="padding:4px 10px;font-size:11px;">🗑 Limpiar</button>
+      </div>
+      <div id="editor-wrap">
+        <textarea id="code-editor"></textarea>
+      </div>
+      <div id="bottom-bar">
+        <button class="btn btn-primary" id="check-btn">▶ Verificar</button>
+        <button class="btn btn-ghost" id="hint-btn">💡 Pista</button>
+        <div id="result-area"></div>
+        <div class="nav-btns">
+          <button class="btn btn-ghost" id="prev-btn">← Anterior</button>
+          <button class="btn btn-ghost" id="next-btn">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════ DONE OVERLAY ══════════ -->
+<div id="done-overlay">
+  <div class="done-card">
+    <div class="done-emoji">🏆</div>
+    <h2>¡Completaste todos los ejercicios!</h2>
+    <p>Has practicado todos los temas del examen recuperativo.<br>¡Estás listo para enfrentarlo con confianza!</p>
+    <button class="btn btn-success" style="margin-top:20px;width:100%;" onclick="document.getElementById('done-overlay').classList.remove('show')">Cerrar</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  BANCO DE EJERCICIOS
+// ═══════════════════════════════════════════════════════════
+
+const EXERCISES = [
+
+  // ── NIVEL 1: Variables ──────────────────────────────────
+  {
+    id: 1, level: 1, topic: "DECLARE / SET",
+    title: "Declara tus primeras variables",
+    desc: `
+<p>Declara tres variables y asígnales valores:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Una variable <code>@nombreAlumno</code> de tipo <code>VARCHAR(100)</code> con el valor <code>'María González'</code></li>
+  <li>Una variable <code>@nota</code> de tipo <code>DECIMAL(4,1)</code> con el valor <code>5.5</code></li>
+  <li>Una variable <code>@asistencia</code> de tipo <code>INT</code> con el valor <code>85</code></li>
+</ul>
+<p style="margin-top:12px">Luego muéstralas con un <code>SELECT</code> usando los alias: <code>Alumno</code>, <code>Nota</code>, <code>Asistencia</code>.</p>`,
+    analogy: "🎒 Recuerda: declarar = crear la caja con etiqueta. SET = meter el dato dentro.",
+    hints: [
+      "Toda variable en T-SQL comienza con @. Por ejemplo: @nombreAlumno",
+      "La sintaxis es: DECLARE @variable TipoDato;",
+      "Para asignar: SET @variable = valor;",
+      "Los textos van entre comillas simples: 'María González'"
+    ],
+    startCode: `-- NIVEL 1: Declara y asigna variables
+-- Escribe tu código aquí
+
+`,
+    solution: `DECLARE @nombreAlumno VARCHAR(100);
+DECLARE @nota         DECIMAL(4,1);
+DECLARE @asistencia   INT;
+
+SET @nombreAlumno = 'María González';
+SET @nota         = 5.5;
+SET @asistencia   = 85;
+
+SELECT
+    @nombreAlumno AS Alumno,
+    @nota         AS Nota,
+    @asistencia   AS Asistencia;`,
+    required: ["DECLARE","@nombreAlumno","@nota","@asistencia","SET","SELECT"]
+  },
+
+  {
+    id: 2, level: 1, topic: "DECLARE / SET",
+    title: "Variables para una asignatura",
+    desc: `
+<p>Declara variables para representar una asignatura y muéstralas:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li><code>@nombreAsignatura</code> → <code>VARCHAR(100)</code> → valor: <code>'Base de Datos'</code></li>
+  <li><code>@creditos</code> → <code>INT</code> → valor: <code>6</code></li>
+  <li><code>@docente</code> → <code>VARCHAR(100)</code> → valor: <code>'Prof. Vásquez'</code></li>
+</ul>
+<p style="margin-top:12px">Muéstralas con aliases descriptivos en el SELECT.</p>`,
+    analogy: "📦 Una variable INT solo acepta números enteros. Una VARCHAR acepta texto.",
+    hints: [
+      "Declara cada variable en una línea separada",
+      "Los nombres de variables deben empezar con @ siempre",
+      "VARCHAR(100) es para texto de hasta 100 caracteres",
+      "INT es para números enteros sin decimales"
+    ],
+    startCode: `-- Declara las tres variables y asígnales valores
+-- Luego muéstralas con SELECT
+
+`,
+    solution: `DECLARE @nombreAsignatura VARCHAR(100);
+DECLARE @creditos         INT;
+DECLARE @docente          VARCHAR(100);
+
+SET @nombreAsignatura = 'Base de Datos';
+SET @creditos         = 6;
+SET @docente          = 'Prof. Vásquez';
+
+SELECT
+    @nombreAsignatura AS Asignatura,
+    @creditos         AS Creditos,
+    @docente          AS Docente;`,
+    required: ["DECLARE","@nombreAsignatura","@creditos","@docente","SET","SELECT"]
+  },
+
+  {
+    id: 3, level: 1, topic: "CAST / CONVERT",
+    title: "Construye un mensaje con CAST",
+    desc: `
+<p>Tienes la nota de un alumno almacenada como número. Construye el mensaje:</p>
+<pre style="background:#0d1117;padding:10px;border-radius:6px;margin:10px 0;font-size:12px;color:#93c5fd">'El alumno Juan Pérez obtuvo nota: 4.8 en la evaluación'</pre>
+<p>Para eso necesitas:</p>
+<ul style="margin:8px 0 0 18px;line-height:1.9">
+  <li>Declarar <code>@nombre VARCHAR(100)</code> = <code>'Juan Pérez'</code></li>
+  <li>Declarar <code>@nota DECIMAL(4,1)</code> = <code>4.8</code></li>
+  <li>Declarar <code>@mensaje VARCHAR(300)</code></li>
+  <li>Usar <code>CAST(@nota AS VARCHAR(10))</code> para convertir la nota a texto</li>
+  <li>Concatenar todo con <code>+</code> y mostrarlo</li>
+</ul>`,
+    analogy: "🔄 CAST convierte un número a texto para que puedas unirlo con otros textos usando +",
+    hints: [
+      "No puedes concatenar texto con número directamente. Debes convertir con CAST",
+      "Sintaxis: CAST(@nota AS VARCHAR(10))",
+      "Para unir textos usa el operador +",
+      "SET @mensaje = 'texto' + CAST(@nota AS VARCHAR(10)) + 'más texto';"
+    ],
+    startCode: `-- Declara las variables, construye y muestra el mensaje
+
+`,
+    solution: `DECLARE @nombre  VARCHAR(100);
+DECLARE @nota    DECIMAL(4,1);
+DECLARE @mensaje VARCHAR(300);
+
+SET @nombre  = 'Juan Pérez';
+SET @nota    = 4.8;
+SET @mensaje = 'El alumno ' + @nombre + ' obtuvo nota: ' + CAST(@nota AS VARCHAR(10)) + ' en la evaluación';
+
+SELECT @mensaje AS Mensaje;`,
+    required: ["DECLARE","CAST","VARCHAR","SET @mensaje","SELECT"]
+  },
+
+  {
+    id: 4, level: 1, topic: "CAST / CONVERT",
+    title: "Fecha con formato DD/MM/AAAA",
+    desc: `
+<p>Tienes la fecha <code>'2024-11-30'</code> guardada en una variable. Conviértela al formato <code>DD/MM/AAAA</code> y construye el mensaje:</p>
+<pre style="background:#0d1117;padding:10px;border-radius:6px;margin:10px 0;font-size:12px;color:#93c5fd">'Fecha de examen: 30/11/2024'</pre>
+<p><strong>Datos necesarios:</strong></p>
+<ul style="margin:8px 0 0 18px;line-height:1.9">
+  <li><code>@fecha DATE</code> = <code>'2024-11-30'</code></li>
+  <li>Usar <code>CONVERT(VARCHAR(20), @fecha, 103)</code> → código 103 = DD/MM/AAAA</li>
+  <li>Construir el mensaje y mostrarlo</li>
+</ul>`,
+    analogy: "📅 CONVERT con código 103 formatea fechas como DD/MM/AAAA, el formato que usamos en Chile.",
+    hints: [
+      "CONVERT(VARCHAR(20), @fecha, 103) convierte la fecha a DD/MM/AAAA",
+      "El resultado de CONVERT es texto, así que puedes concatenarlo con +",
+      "Declara una variable VARCHAR para guardar el mensaje final"
+    ],
+    startCode: `-- Convierte la fecha y construye el mensaje
+
+`,
+    solution: `DECLARE @fecha      DATE;
+DECLARE @fechaTexto VARCHAR(20);
+DECLARE @mensaje    VARCHAR(100);
+
+SET @fecha      = '2024-11-30';
+SET @fechaTexto = CONVERT(VARCHAR(20), @fecha, 103);
+SET @mensaje    = 'Fecha de examen: ' + @fechaTexto;
+
+SELECT @mensaje AS Mensaje;`,
+    required: ["DECLARE","CONVERT","103","SET","SELECT"]
+  },
+
+  // ── NIVEL 2: IF ELSE ─────────────────────────────────────
+  {
+    id: 5, level: 2, topic: "IF ELSE",
+    title: "¿Aprobado o reprobado?",
+    desc: `
+<p>Declara una variable <code>@nota DECIMAL(4,1)</code> con valor <code>3.8</code>.</p>
+<p style="margin-top:10px">Usando <code>IF ELSE</code>, determina si el alumno está <strong>aprobado</strong> o <strong>reprobado</strong>:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Si <code>@nota >= 4.0</code> → mostrar <code>'APROBADO'</code></li>
+  <li>Si no → mostrar <code>'REPROBADO'</code></li>
+</ul>
+<p style="margin-top:10px">Ambos casos deben mostrar también el valor de la nota. Usa <code>BEGIN...END</code> siempre.</p>`,
+    analogy: "🚦 IF es como un semáforo: si la condición es verde (verdadera), tomas un camino; si es roja, tomas el otro.",
+    hints: [
+      "Estructura: IF condición BEGIN ... END ELSE BEGIN ... END",
+      "La nota mínima para aprobar es 4.0, usa >=",
+      "No pongas punto y coma (;) después del END que va antes del ELSE",
+      "Dentro de cada BEGIN...END pon un SELECT que muestre el estado y la nota"
+    ],
+    startCode: `-- Declara la variable e implementa el IF ELSE
+DECLARE @nota DECIMAL(4,1);
+SET @nota = 3.8;
+
+-- Escribe el IF ELSE aquí:
+
+`,
+    solution: `DECLARE @nota DECIMAL(4,1);
+SET @nota = 3.8;
+
+IF @nota >= 4.0
+BEGIN
+    SELECT 'APROBADO' AS Estado, @nota AS Nota;
+END
+ELSE
+BEGIN
+    SELECT 'REPROBADO' AS Estado, @nota AS Nota;
+END`,
+    required: ["IF","@nota >= 4.0","BEGIN","END","ELSE","SELECT"]
+  },
+
+  {
+    id: 6, level: 2, topic: "IF ELSE",
+    title: "Habilitado para rendir examen",
+    desc: `
+<p>Declara las variables:</p>
+<ul style="margin:8px 0 0 18px;line-height:1.9">
+  <li><code>@alumno VARCHAR(100)</code> = <code>'Carlos Reyes'</code></li>
+  <li><code>@asistencia INT</code> = <code>70</code></li>
+</ul>
+<p style="margin-top:10px">Regla: si la asistencia es <strong>mayor o igual a 75%</strong>, el alumno puede rendir examen. De lo contrario, no puede.</p>
+<p style="margin-top:8px">Muestra siempre el nombre del alumno y el mensaje correspondiente.</p>`,
+    analogy: "📝 IF evalúa una condición. ELSE es el plan B cuando la condición no se cumple.",
+    hints: [
+      "Usa IF @asistencia >= 75 para la condición",
+      "Recuerda usar BEGIN...END aunque solo tengas una instrucción",
+      "El SELECT dentro del IF debe mostrar @alumno y el mensaje"
+    ],
+    startCode: `-- Declara las variables y determina si el alumno puede rendir examen
+
+`,
+    solution: `DECLARE @alumno     VARCHAR(100);
+DECLARE @asistencia INT;
+
+SET @alumno     = 'Carlos Reyes';
+SET @asistencia = 70;
+
+IF @asistencia >= 75
+BEGIN
+    SELECT @alumno AS Alumno, 'Puede rendir examen' AS Estado;
+END
+ELSE
+BEGIN
+    SELECT @alumno AS Alumno, 'No puede rendir examen' AS Estado;
+END`,
+    required: ["IF","@asistencia",">= 75","BEGIN","END","ELSE","SELECT"]
+  },
+
+  {
+    id: 7, level: 2, topic: "IF ELSE",
+    title: "Tres niveles de rendimiento",
+    desc: `
+<p>Un alumno tiene promedio <code>4.3</code>. Usa <code>IF / ELSE IF / ELSE</code> para mostrar:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Si promedio <code>>= 5.5</code> → <code>'Excelente rendimiento'</code></li>
+  <li>Si promedio está entre <code>4.0</code> y <code>5.4</code> → <code>'Rendimiento normal'</code></li>
+  <li>Si promedio <code>< 4.0</code> → <code>'Requiere apoyo'</code></li>
+</ul>
+<p style="margin-top:10px"><strong>Pista:</strong> Para el rango del medio usa: <code>ELSE IF @promedio >= 4.0</code></p>`,
+    analogy: "🎯 Puedes encadenar condiciones con ELSE IF para tener más de dos caminos.",
+    hints: [
+      "Estructura: IF ... ELSE IF ... ELSE",
+      "El rango 4.0-5.4 lo capturas con: ELSE IF @promedio >= 4.0 (los mayores a 5.5 ya fueron capturados por el primer IF)",
+      "No necesitas escribir AND, el encadenamiento de ELSE IF ya filtra automáticamente"
+    ],
+    startCode: `DECLARE @promedio DECIMAL(4,1);
+SET @promedio = 4.3;
+
+-- Escribe los tres niveles con IF / ELSE IF / ELSE
+
+`,
+    solution: `DECLARE @promedio DECIMAL(4,1);
+SET @promedio = 4.3;
+
+IF @promedio >= 5.5
+BEGIN
+    SELECT 'Excelente rendimiento' AS Resultado;
+END
+ELSE IF @promedio >= 4.0
+BEGIN
+    SELECT 'Rendimiento normal' AS Resultado;
+END
+ELSE
+BEGIN
+    SELECT 'Requiere apoyo' AS Resultado;
+END`,
+    required: ["IF","ELSE IF","ELSE","@promedio","BEGIN","END"]
+  },
+
+  {
+    id: 8, level: 2, topic: "CASE",
+    title: "CASE: Estado de la nota",
+    desc: `
+<p>Escribe una consulta <code>SELECT</code> sobre la tabla <code>Evaluacion</code> que muestre:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>La columna <code>EvaluacionID</code></li>
+  <li>La columna <code>Nota</code></li>
+  <li>Una columna calculada <code>ConceptoNota</code> usando <code>CASE</code>:</li>
+</ul>
+<table style="margin:10px 0 0 18px;border-collapse:collapse;font-size:13px">
+  <tr><td style="padding:4px 12px;color:#86efac">nota >= 6.5</td><td style="padding:4px">→ <code>'Excelente'</code></td></tr>
+  <tr><td style="padding:4px 12px;color:#93c5fd">nota >= 5.0</td><td style="padding:4px">→ <code>'Bueno'</code></td></tr>
+  <tr><td style="padding:4px 12px;color:#fde68a">nota >= 4.0</td><td style="padding:4px">→ <code>'Aprobado'</code></td></tr>
+  <tr><td style="padding:4px 12px;color:#fca5a5">nota &lt; 4.0</td><td style="padding:4px">→ <code>'Reprobado'</code></td></tr>
+</table>`,
+    analogy: "🎨 CASE es como una tabla de equivalencias: evalúas un valor y asignas el texto que corresponde.",
+    hints: [
+      "CASE va dentro del SELECT, antes del FROM",
+      "Estructura: CASE WHEN condición THEN resultado ... ELSE resultado END AS NombreColumna",
+      "El CASE siempre debe cerrarse con END",
+      "No olvides el alias con AS ConceptoNota al final del CASE"
+    ],
+    startCode: `-- Consulta sobre la tabla Evaluacion con CASE
+SELECT
+    EvaluacionID,
+    Nota,
+    -- Escribe el CASE aquí
+    
+FROM Evaluacion;`,
+    solution: `SELECT
+    EvaluacionID,
+    Nota,
+    CASE
+        WHEN Nota >= 6.5 THEN 'Excelente'
+        WHEN Nota >= 5.0 THEN 'Bueno'
+        WHEN Nota >= 4.0 THEN 'Aprobado'
+        ELSE                  'Reprobado'
+    END AS ConceptoNota
+FROM Evaluacion;`,
+    required: ["CASE","WHEN","THEN","ELSE","END","AS ConceptoNota","FROM Evaluacion"]
+  },
+
+  {
+    id: 9, level: 2, topic: "CASE",
+    title: "CASE: Estado de asistencia",
+    desc: `
+<p>Escribe un <code>SELECT</code> que consulte las tablas <code>Matricula</code> y <code>Alumno</code> (con JOIN) y muestre:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Nombre del alumno (alias: <code>NombreAlumno</code>)</li>
+  <li>Porcentaje de asistencia (alias: <code>Asistencia</code>)</li>
+  <li>Una columna <code>EstadoAsistencia</code> con CASE:</li>
+</ul>
+<table style="margin:10px 0 0 18px;border-collapse:collapse;font-size:13px">
+  <tr><td style="padding:4px 12px;color:#86efac">asistencia >= 75</td><td style="padding:4px">→ <code>'Habilitado'</code></td></tr>
+  <tr><td style="padding:4px 12px;color:#fca5a5">asistencia &lt; 75</td><td style="padding:4px">→ <code>'No habilitado'</code></td></tr>
+</table>`,
+    analogy: "🔗 Para cruzar datos de dos tablas necesitas INNER JOIN usando la clave que las relaciona.",
+    hints: [
+      "Matricula y Alumno se unen por AlumnoID",
+      "Usa aliases de tabla: FROM Matricula m INNER JOIN Alumno a ON a.AlumnoID = m.AlumnoID",
+      "El CASE usa m.Asistencia como condición",
+      "El CASE va dentro del SELECT"
+    ],
+    startCode: `-- SELECT con JOIN y CASE
+SELECT
+    -- columnas aquí
+FROM Matricula m
+-- agrega el INNER JOIN aquí
+;`,
+    solution: `SELECT
+    a.Nombre              AS NombreAlumno,
+    m.Asistencia          AS Asistencia,
+    CASE
+        WHEN m.Asistencia >= 75 THEN 'Habilitado'
+        ELSE                        'No habilitado'
+    END AS EstadoAsistencia
+FROM Matricula m
+INNER JOIN Alumno a ON a.AlumnoID = m.AlumnoID;`,
+    required: ["CASE","WHEN","THEN","ELSE","END","INNER JOIN","Alumno"]
+  },
+
+  // ── NIVEL 3: WHILE ───────────────────────────────────────
+  {
+    id: 10, level: 3, topic: "WHILE",
+    title: "Contador del 1 al 5",
+    desc: `
+<p>Escribe un bloque <code>WHILE</code> que muestre los números del 1 al 5.</p>
+<p style="margin-top:10px">Cada iteración debe mostrar un mensaje como:</p>
+<pre style="background:#0d1117;padding:10px;border-radius:6px;margin:8px 0;font-size:12px;color:#93c5fd">'Procesando alumno número: 1'
+'Procesando alumno número: 2'
+...
+'Procesando alumno número: 5'</pre>
+<p>Al terminar el ciclo, muestra: <code>'Proceso completado'</code></p>`,
+    analogy: "🔁 WHILE repite mientras la condición sea verdadera. ¡No olvides incrementar el contador o será infinito!",
+    hints: [
+      "Declara DECLARE @contador INT y asígnale SET @contador = 1;",
+      "La condición es: WHILE @contador <= 5",
+      "Dentro del WHILE: muestra el mensaje con SELECT, luego SET @contador = @contador + 1;",
+      "Para convertir el número a texto usa CAST(@contador AS VARCHAR(5))"
+    ],
+    startCode: `-- WHILE: muestra del 1 al 5
+DECLARE @contador INT;
+SET @contador = 1;
+
+-- Escribe el WHILE aquí:
+
+`,
+    solution: `DECLARE @contador INT;
+SET @contador = 1;
+
+WHILE @contador <= 5
+BEGIN
+    SELECT 'Procesando alumno número: ' + CAST(@contador AS VARCHAR(5)) AS Mensaje;
+    SET @contador = @contador + 1;
+END
+
+SELECT 'Proceso completado' AS Mensaje;`,
+    required: ["WHILE","@contador","<= 5","BEGIN","END","CAST","@contador + 1","SELECT"]
+  },
+
+  {
+    id: 11, level: 3, topic: "WHILE",
+    title: "Cuenta regresiva del 10 al 1",
+    desc: `
+<p>Escribe un <code>WHILE</code> que muestre los números del <strong>10 al 1</strong> en orden descendente.</p>
+<p style="margin-top:10px">Cada número debe mostrarse en una columna llamada <code>Conteo</code>.</p>
+<p style="margin-top:8px"><strong>Recuerda:</strong> en lugar de sumar 1 al contador, debes <strong>restarle 1</strong>. La condición debe ser <code>> 0</code>.</p>`,
+    analogy: "⬇️ Para contar hacia atrás, la condición es @n > 0 y dentro restas: SET @n = @n - 1",
+    hints: [
+      "Inicializa el contador en 10: SET @n = 10;",
+      "La condición del WHILE es: @n > 0",
+      "Dentro del ciclo: muestra @n, luego SET @n = @n - 1;"
+    ],
+    startCode: `-- WHILE descendente: del 10 al 1
+DECLARE @n INT;
+SET @n = 10;
+
+-- Escribe el WHILE aquí:
+
+`,
+    solution: `DECLARE @n INT;
+SET @n = 10;
+
+WHILE @n > 0
+BEGIN
+    SELECT @n AS Conteo;
+    SET @n = @n - 1;
+END`,
+    required: ["WHILE","@n > 0","BEGIN","END","SELECT @n","@n - 1"]
+  },
+
+  {
+    id: 12, level: 3, topic: "WHILE",
+    title: "Suma del 1 al 10",
+    desc: `
+<p>Escribe un <code>WHILE</code> que <strong>sume</strong> los números del 1 al 10 y muestre el resultado final.</p>
+<p style="margin-top:10px">Necesitarás:</p>
+<ul style="margin:8px 0 0 18px;line-height:1.9">
+  <li>Una variable <code>@suma INT</code> inicializada en <code>0</code></li>
+  <li>Una variable <code>@i INT</code> inicializada en <code>1</code></li>
+  <li>El ciclo acumula: <code>SET @suma = @suma + @i</code></li>
+</ul>
+<p style="margin-top:10px">Al final muestra <code>@suma</code> con el alias <code>SumaTotal</code>. El resultado esperado es <strong>55</strong>.</p>`,
+    analogy: "➕ Para acumular valores, usas una variable que va sumando en cada iteración.",
+    hints: [
+      "DECLARE @suma INT; SET @suma = 0; — inicia la suma en cero",
+      "Dentro del WHILE: SET @suma = @suma + @i;  luego incrementa @i",
+      "El SELECT con el resultado va DESPUÉS del WHILE, no dentro"
+    ],
+    startCode: `-- WHILE: suma del 1 al 10
+DECLARE @suma INT;
+DECLARE @i    INT;
+
+SET @suma = 0;
+SET @i    = 1;
+
+-- Escribe el WHILE aquí:
+
+
+-- Muestra el resultado aquí:
+`,
+    solution: `DECLARE @suma INT;
+DECLARE @i    INT;
+
+SET @suma = 0;
+SET @i    = 1;
+
+WHILE @i <= 10
+BEGIN
+    SET @suma = @suma + @i;
+    SET @i    = @i + 1;
+END
+
+SELECT @suma AS SumaTotal;`,
+    required: ["WHILE","@i <= 10","BEGIN","END","@suma = @suma + @i","SELECT @suma"]
+  },
+
+  // ── NIVEL 4: Variables en SQL ────────────────────────────
+  {
+    id: 13, level: 4, topic: "Variables en SELECT",
+    title: "Guardar promedio en variable",
+    desc: `
+<p>Guarda en una variable el <strong>promedio general</strong> de todas las notas de la tabla <code>Evaluacion</code>.</p>
+<p style="margin-top:10px">Luego muestra el mensaje:</p>
+<pre style="background:#0d1117;padding:10px;border-radius:6px;margin:8px 0;font-size:12px;color:#93c5fd">'El promedio general de la institución es: X.XX'</pre>
+<p>Pasos:</p>
+<ul style="margin:8px 0 0 18px;line-height:1.9">
+  <li>Declara <code>@promedio DECIMAL(4,2)</code></li>
+  <li>Usa <code>SELECT @promedio = AVG(Nota) FROM Evaluacion</code></li>
+  <li>Construye y muestra el mensaje usando <code>CAST</code></li>
+</ul>`,
+    analogy: "📊 SELECT @var = función() FROM tabla guarda el resultado de una función de agregación directamente en tu variable.",
+    hints: [
+      "SELECT @promedio = AVG(Nota) FROM Evaluacion; — guarda el promedio en la variable",
+      "Para el mensaje: 'El promedio general de la institución es: ' + CAST(@promedio AS VARCHAR(10))",
+      "Declara también una variable @mensaje VARCHAR(200) para el texto completo"
+    ],
+    startCode: `-- Calcula el promedio y muestra el mensaje
+DECLARE @promedio DECIMAL(4,2);
+DECLARE @mensaje  VARCHAR(200);
+
+-- Guarda el promedio aquí:
+
+
+-- Construye el mensaje:
+
+
+-- Muestra el resultado:
+`,
+    solution: `DECLARE @promedio DECIMAL(4,2);
+DECLARE @mensaje  VARCHAR(200);
+
+SELECT @promedio = AVG(Nota) FROM Evaluacion;
+
+SET @mensaje = 'El promedio general de la institución es: ' + CAST(@promedio AS VARCHAR(10));
+
+SELECT @mensaje AS Informe;`,
+    required: ["@promedio = AVG","FROM Evaluacion","CAST","SELECT @mensaje"]
+  },
+
+  {
+    id: 14, level: 4, topic: "Variables en INSERT",
+    title: "INSERT usando variables",
+    desc: `
+<p>Registra una nueva evaluación usando <strong>variables</strong> para todos los valores:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li><code>@matriculaID INT</code> = <code>5</code></li>
+  <li><code>@tipoEval VARCHAR(50)</code> = <code>'Prueba Final'</code></li>
+  <li><code>@nota DECIMAL(4,1)</code> = <code>5.5</code></li>
+</ul>
+<p style="margin-top:10px">Luego escribe el <code>INSERT INTO Evaluacion</code> usando esas variables y confirma con un mensaje.</p>`,
+    analogy: "📥 Usar variables en INSERT te da flexibilidad: puedes cambiar el valor de la variable sin tocar el INSERT.",
+    hints: [
+      "INSERT INTO Evaluacion (columnas) VALUES (variables);",
+      "Las columnas son: MatriculaID, TipoEval, Nota",
+      "En VALUES usa las variables: (@matriculaID, @tipoEval, @nota)"
+    ],
+    startCode: `-- Declara las variables y haz el INSERT
+DECLARE @matriculaID INT;
+DECLARE @tipoEval    VARCHAR(50);
+DECLARE @nota        DECIMAL(4,1);
+
+-- Asigna valores:
+
+
+-- INSERT:
+
+
+-- Confirma:
+SELECT 'Evaluación registrada' AS Resultado;`,
+    solution: `DECLARE @matriculaID INT;
+DECLARE @tipoEval    VARCHAR(50);
+DECLARE @nota        DECIMAL(4,1);
+
+SET @matriculaID = 5;
+SET @tipoEval    = 'Prueba Final';
+SET @nota        = 5.5;
+
+INSERT INTO Evaluacion (MatriculaID, TipoEval, Nota)
+VALUES (@matriculaID, @tipoEval, @nota);
+
+SELECT 'Evaluación registrada' AS Resultado;`,
+    required: ["@matriculaID","@tipoEval","@nota","INSERT INTO Evaluacion","VALUES"]
+  },
+
+  {
+    id: 15, level: 4, topic: "Variables en UPDATE",
+    title: "UPDATE usando variables",
+    desc: `
+<p>Actualiza la asistencia de una matrícula usando variables:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li><code>@matriculaID INT</code> = <code>3</code></li>
+  <li><code>@nuevaAsistencia INT</code> = <code>88</code></li>
+</ul>
+<p style="margin-top:10px">Escribe el <code>UPDATE</code> usando esas variables tanto en el <code>SET</code> como en el <code>WHERE</code>. Luego verifica el cambio con un <code>SELECT</code>.</p>`,
+    analogy: "✏️ En UPDATE, las variables van donde normalmente pondrías los valores fijos.",
+    hints: [
+      "UPDATE Matricula SET Asistencia = @nuevaAsistencia WHERE MatriculaID = @matriculaID;",
+      "Después del UPDATE, usa SELECT para verificar: WHERE MatriculaID = @matriculaID"
+    ],
+    startCode: `DECLARE @matriculaID      INT;
+DECLARE @nuevaAsistencia  INT;
+
+SET @matriculaID     = 3;
+SET @nuevaAsistencia = 88;
+
+-- Escribe el UPDATE:
+
+
+-- Verifica el resultado:
+`,
+    solution: `DECLARE @matriculaID      INT;
+DECLARE @nuevaAsistencia  INT;
+
+SET @matriculaID     = 3;
+SET @nuevaAsistencia = 88;
+
+UPDATE Matricula
+SET    Asistencia = @nuevaAsistencia
+WHERE  MatriculaID = @matriculaID;
+
+SELECT MatriculaID, Asistencia
+FROM   Matricula
+WHERE  MatriculaID = @matriculaID;`,
+    required: ["UPDATE Matricula","SET","Asistencia = @nuevaAsistencia","WHERE","@matriculaID","SELECT"]
+  },
+
+  // ── NIVEL 5: TRY/CATCH y TRANSACTION ────────────────────
+  {
+    id: 16, level: 5, topic: "TRY / CATCH",
+    title: "Captura el error de división",
+    desc: `
+<p>Escribe un bloque <code>TRY/CATCH</code> que:</p>
+<ol style="margin:10px 0 0 18px;line-height:1.9">
+  <li>En el <code>TRY</code>: intente calcular <code>SELECT 10 / 0 AS Resultado</code> (esto genera un error)</li>
+  <li>En el <code>CATCH</code>: muestre una columna <code>Estado</code> con <code>'Error capturado'</code> y otra columna <code>Detalle</code> con el resultado de <code>ERROR_MESSAGE()</code></li>
+</ol>`,
+    analogy: "🛡️ TRY es el intento. Si algo falla, el control salta al CATCH automáticamente.",
+    hints: [
+      "Estructura: BEGIN TRY ... END TRY BEGIN CATCH ... END CATCH",
+      "ERROR_MESSAGE() es una función que devuelve el texto del error capturado",
+      "Ambos bloques necesitan BEGIN y END"
+    ],
+    startCode: `-- TRY/CATCH básico
+BEGIN TRY
+    -- Instrucción que genera error:
+    
+END TRY
+BEGIN CATCH
+    -- Muestra el error aquí:
+    
+END CATCH`,
+    solution: `BEGIN TRY
+    SELECT 10 / 0 AS Resultado;
+END TRY
+BEGIN CATCH
+    SELECT
+        'Error capturado' AS Estado,
+        ERROR_MESSAGE()   AS Detalle;
+END CATCH`,
+    required: ["BEGIN TRY","END TRY","BEGIN CATCH","END CATCH","ERROR_MESSAGE()"]
+  },
+
+  {
+    id: 17, level: 5, topic: "TRY / CATCH",
+    title: "TRY/CATCH en un UPDATE",
+    desc: `
+<p>Escribe un bloque <code>TRY/CATCH</code> que:</p>
+<ol style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Declare variables: <code>@evaluacionID = 1</code> y <code>@nuevaNota = 6.5</code></li>
+  <li>En el TRY: actualice la nota en la tabla <code>Evaluacion</code> y muestre <code>'Nota actualizada correctamente'</code></li>
+  <li>En el CATCH: muestre <code>ERROR_NUMBER()</code> y <code>ERROR_MESSAGE()</code></li>
+</ol>`,
+    analogy: "⚙️ En operaciones reales siempre envuelve tus cambios en TRY/CATCH para manejar errores elegantemente.",
+    hints: [
+      "Declara las variables antes del BEGIN TRY",
+      "El UPDATE va dentro del TRY",
+      "ERROR_NUMBER() devuelve el número del error, ERROR_MESSAGE() el texto"
+    ],
+    startCode: `DECLARE @evaluacionID INT;
+DECLARE @nuevaNota    DECIMAL(4,1);
+
+SET @evaluacionID = 1;
+SET @nuevaNota    = 6.5;
+
+BEGIN TRY
+    -- UPDATE aquí:
+    
+    SELECT 'Nota actualizada correctamente' AS Resultado;
+END TRY
+BEGIN CATCH
+    -- Muestra número y mensaje del error:
+    
+END CATCH`,
+    solution: `DECLARE @evaluacionID INT;
+DECLARE @nuevaNota    DECIMAL(4,1);
+
+SET @evaluacionID = 1;
+SET @nuevaNota    = 6.5;
+
+BEGIN TRY
+    UPDATE Evaluacion
+    SET    Nota = @nuevaNota
+    WHERE  EvaluacionID = @evaluacionID;
+
+    SELECT 'Nota actualizada correctamente' AS Resultado;
+END TRY
+BEGIN CATCH
+    SELECT
+        ERROR_NUMBER()  AS NumeroError,
+        ERROR_MESSAGE() AS DescripcionError;
+END CATCH`,
+    required: ["BEGIN TRY","END TRY","BEGIN CATCH","END CATCH","UPDATE Evaluacion","ERROR_NUMBER()","ERROR_MESSAGE()"]
+  },
+
+  {
+    id: 18, level: 5, topic: "TRANSACTION",
+    title: "Transacción: dos UPDATEs atómicos",
+    desc: `
+<p>Escribe una <strong>transacción</strong> que actualice las notas de dos evaluaciones a la vez. Si cualquiera falla, se revierten ambas.</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Actualizar <code>EvaluacionID = 1</code> → Nota = <code>5.5</code></li>
+  <li>Actualizar <code>EvaluacionID = 2</code> → Nota = <code>6.0</code></li>
+</ul>
+<p style="margin-top:10px">Estructura: <code>BEGIN TRY</code> → <code>BEGIN TRANSACTION</code> → operaciones → <code>COMMIT</code> → <code>END TRY</code> → <code>BEGIN CATCH</code> → <code>ROLLBACK</code> → <code>END CATCH</code></p>`,
+    analogy: "🏦 Una transacción es como una transferencia bancaria: o se hace todo completo o nada. COMMIT = confirmar, ROLLBACK = deshacer.",
+    hints: [
+      "BEGIN TRANSACTION va dentro del TRY, antes de las operaciones",
+      "COMMIT TRANSACTION va después de las operaciones, si todo salió bien",
+      "ROLLBACK TRANSACTION va dentro del CATCH",
+      "No olvides el ROLLBACK en el CATCH, o la transacción quedará pendiente"
+    ],
+    startCode: `BEGIN TRY
+    BEGIN TRANSACTION;
+    
+    -- Primer UPDATE:
+    
+    
+    -- Segundo UPDATE:
+    
+    
+    COMMIT TRANSACTION;
+    SELECT 'Ambas notas actualizadas' AS Resultado;
+END TRY
+BEGIN CATCH
+    -- Revertir aquí:
+    
+    SELECT ERROR_MESSAGE() AS Detalle;
+END CATCH`,
+    solution: `BEGIN TRY
+    BEGIN TRANSACTION;
+
+    UPDATE Evaluacion SET Nota = 5.5 WHERE EvaluacionID = 1;
+    UPDATE Evaluacion SET Nota = 6.0 WHERE EvaluacionID = 2;
+
+    COMMIT TRANSACTION;
+    SELECT 'Ambas notas actualizadas' AS Resultado;
+END TRY
+BEGIN CATCH
+    ROLLBACK TRANSACTION;
+    SELECT ERROR_MESSAGE() AS Detalle;
+END CATCH`,
+    required: ["BEGIN TRANSACTION","COMMIT TRANSACTION","ROLLBACK TRANSACTION","BEGIN TRY","BEGIN CATCH","UPDATE Evaluacion"]
+  },
+
+  // ── NIVEL 6: FUNCTIONS ───────────────────────────────────
+  {
+    id: 19, level: 6, topic: "FUNCTION",
+    title: "Función: estado de nota",
+    desc: `
+<p>Crea una función llamada <code>dbo.fn_EstadoNota</code> que:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Reciba un parámetro <code>@nota DECIMAL(4,1)</code></li>
+  <li>Devuelva <code>VARCHAR(20)</code></li>
+  <li>Retorne <code>'Aprobado'</code> si nota >= 4.0, o <code>'Reprobado'</code> si es menor</li>
+</ul>
+<p style="margin-top:10px">Luego úsala en un <code>SELECT</code> sobre la tabla <code>Evaluacion</code> mostrando la nota y el estado.</p>`,
+    analogy: "⚙️ Una función es como una calculadora reutilizable: le das un valor, te devuelve un resultado. ¡Siempre con RETURN!",
+    hints: [
+      "Estructura: CREATE FUNCTION dbo.nombre(@param tipo) RETURNS tipo AS BEGIN ... RETURN @var; END; GO",
+      "Siempre cierra con RETURN y con GO después del END",
+      "Para usarla: dbo.fn_EstadoNota(e.Nota) dentro del SELECT"
+    ],
+    startCode: `-- Crea la función
+CREATE FUNCTION dbo.fn_EstadoNota
+(
+    @nota DECIMAL(4,1)
+)
+RETURNS VARCHAR(20)
+AS
+BEGIN
+    DECLARE @estado VARCHAR(20);
+    
+    -- Lógica aquí:
+    
+    
+    RETURN @estado;
+END;
+GO
+
+-- Úsala en un SELECT:
+SELECT
+    EvaluacionID,
+    Nota,
+    -- Llama la función aquí:
+    
+FROM Evaluacion;`,
+    solution: `CREATE FUNCTION dbo.fn_EstadoNota
+(
+    @nota DECIMAL(4,1)
+)
+RETURNS VARCHAR(20)
+AS
+BEGIN
+    DECLARE @estado VARCHAR(20);
+
+    SET @estado = CASE
+                      WHEN @nota >= 4.0 THEN 'Aprobado'
+                      ELSE                   'Reprobado'
+                  END;
+
+    RETURN @estado;
+END;
+GO
+
+SELECT
+    EvaluacionID,
+    Nota,
+    dbo.fn_EstadoNota(Nota) AS Estado
+FROM Evaluacion;`,
+    required: ["CREATE FUNCTION","dbo.fn_EstadoNota","RETURNS VARCHAR","BEGIN","RETURN","END","GO","dbo.fn_EstadoNota("]
+  },
+
+  {
+    id: 20, level: 6, topic: "FUNCTION",
+    title: "Función: estado de asistencia",
+    desc: `
+<p>Crea la función <code>dbo.fn_EstadoAsistencia</code>:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Parámetro: <code>@asistencia INT</code></li>
+  <li>Retorna: <code>VARCHAR(20)</code></li>
+  <li>Si asistencia >= 75 → <code>'Habilitado'</code></li>
+  <li>Si no → <code>'No habilitado'</code></li>
+</ul>
+<p style="margin-top:10px">Luego escribe un SELECT que muestre nombre del alumno, asistencia y el resultado de la función, usando JOIN entre <code>Matricula</code> y <code>Alumno</code>.</p>`,
+    analogy: "🔄 Reutiliza la función llamándola desde cualquier SELECT. Así no repites la lógica.",
+    hints: [
+      "Usa IF dentro de la función para determinar el estado",
+      "Recuerda el GO después del END de la función",
+      "En el SELECT: dbo.fn_EstadoAsistencia(m.Asistencia) AS EstadoAsistencia"
+    ],
+    startCode: `-- Crea la función
+CREATE FUNCTION dbo.fn_EstadoAsistencia
+(
+    @asistencia INT
+)
+RETURNS VARCHAR(20)
+AS
+BEGIN
+    DECLARE @estado VARCHAR(20);
+    
+    -- IF ELSE aquí:
+    
+    
+    RETURN @estado;
+END;
+GO
+
+-- Úsala con JOIN:
+SELECT
+    a.Nombre,
+    m.Asistencia,
+    -- Función aquí:
+    
+FROM Matricula m
+INNER JOIN Alumno a ON a.AlumnoID = m.AlumnoID;`,
+    solution: `CREATE FUNCTION dbo.fn_EstadoAsistencia
+(
+    @asistencia INT
+)
+RETURNS VARCHAR(20)
+AS
+BEGIN
+    DECLARE @estado VARCHAR(20);
+
+    IF @asistencia >= 75
+        SET @estado = 'Habilitado';
+    ELSE
+        SET @estado = 'No habilitado';
+
+    RETURN @estado;
+END;
+GO
+
+SELECT
+    a.Nombre,
+    m.Asistencia,
+    dbo.fn_EstadoAsistencia(m.Asistencia) AS EstadoAsistencia
+FROM Matricula m
+INNER JOIN Alumno a ON a.AlumnoID = m.AlumnoID;`,
+    required: ["CREATE FUNCTION","dbo.fn_EstadoAsistencia","RETURNS","IF","RETURN","END","GO","INNER JOIN Alumno"]
+  },
+
+  // ── NIVEL 7: STORED PROCEDURES ───────────────────────────
+  {
+    id: 21, level: 7, topic: "Procedimientos",
+    title: "SP: Ver notas de un alumno",
+    desc: `
+<p>Crea el procedimiento almacenado <code>dbo.sp_VerNotasAlumno</code> que:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Recibe el parámetro de entrada <code>@alumnoID INT</code></li>
+  <li>Muestra las notas del alumno haciendo JOIN entre <code>Alumno</code>, <code>Matricula</code>, <code>Asignatura</code> y <code>Evaluacion</code></li>
+  <li>Columnas: <code>NombreAlumno</code>, <code>Asignatura</code>, <code>TipoEvaluacion</code>, <code>Nota</code></li>
+</ul>
+<p style="margin-top:10px">Al final, ejecuta el SP para ver las notas del alumno con ID = 3.</p>`,
+    analogy: "📋 Un procedimiento almacenado es una receta guardada en la base de datos. Lo llamas con EXEC y le pasas los ingredientes.",
+    hints: [
+      "Estructura: CREATE PROCEDURE dbo.nombre @param tipo AS BEGIN SET NOCOUNT ON; ... END; GO",
+      "Se ejecuta con: EXEC dbo.sp_VerNotasAlumno @alumnoID = 3;",
+      "Recuerda poner SET NOCOUNT ON; como primera línea dentro del BEGIN"
+    ],
+    startCode: `-- Crea el procedimiento
+CREATE PROCEDURE dbo.sp_VerNotasAlumno
+    @alumnoID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    -- SELECT con JOINs aquí:
+    
+END;
+GO
+
+-- Ejecuta el procedimiento:
+EXEC dbo.sp_VerNotasAlumno @alumnoID = 3;`,
+    solution: `CREATE PROCEDURE dbo.sp_VerNotasAlumno
+    @alumnoID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        a.Nombre        AS NombreAlumno,
+        asig.Nombre     AS Asignatura,
+        e.TipoEval      AS TipoEvaluacion,
+        e.Nota          AS Nota
+    FROM Alumno a
+    INNER JOIN Matricula  m    ON m.AlumnoID      = a.AlumnoID
+    INNER JOIN Asignatura asig ON asig.AsignaturaID = m.AsignaturaID
+    INNER JOIN Evaluacion e    ON e.MatriculaID   = m.MatriculaID
+    WHERE a.AlumnoID = @alumnoID;
+END;
+GO
+
+EXEC dbo.sp_VerNotasAlumno @alumnoID = 3;`,
+    required: ["CREATE PROCEDURE","dbo.sp_VerNotasAlumno","@alumnoID","AS","BEGIN","SET NOCOUNT ON","INNER JOIN","WHERE a.AlumnoID = @alumnoID","END","GO","EXEC"]
+  },
+
+  {
+    id: 22, level: 7, topic: "Procedimientos",
+    title: "SP: Registrar evaluación con validación",
+    desc: `
+<p>Crea <code>dbo.sp_RegistrarEvaluacion</code> con tres parámetros de entrada:</p>
+<ul style="margin:8px 0 0 18px;line-height:1.9">
+  <li><code>@matriculaID INT</code></li>
+  <li><code>@tipoEval VARCHAR(50)</code></li>
+  <li><code>@nota DECIMAL(4,1)</code></li>
+</ul>
+<p style="margin-top:10px">El SP debe:</p>
+<ol style="margin:8px 0 0 18px;line-height:1.9">
+  <li>Validar que la nota esté entre 1.0 y 7.0. Si no, mostrar error y hacer <code>RETURN</code>.</li>
+  <li>Insertar en <code>Evaluacion</code> dentro de <code>TRY/CATCH</code>.</li>
+  <li>Mostrar mensaje de éxito o de error.</li>
+</ol>
+<p style="margin-top:10px">Ejecútalo con: matrícula=1, tipo=<code>'Control 1'</code>, nota=<code>5.0</code></p>`,
+    analogy: "🔒 Los procedimientos pueden validar datos antes de ejecutar. RETURN sale del SP inmediatamente.",
+    hints: [
+      "Primero el IF de validación: IF @nota < 1.0 OR @nota > 7.0 BEGIN ... RETURN; END",
+      "Luego BEGIN TRY con el INSERT, COMMIT implícito, y SELECT de éxito",
+      "En el CATCH: SELECT con ERROR_MESSAGE()"
+    ],
+    startCode: `CREATE PROCEDURE dbo.sp_RegistrarEvaluacion
+    @matriculaID INT,
+    @tipoEval    VARCHAR(50),
+    @nota        DECIMAL(4,1)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    -- Validación de nota:
+    
+    
+    -- TRY/CATCH con INSERT:
+    BEGIN TRY
+    
+    END TRY
+    BEGIN CATCH
+    
+    END CATCH
+END;
+GO
+
+EXEC dbo.sp_RegistrarEvaluacion @matriculaID = 1, @tipoEval = 'Control 1', @nota = 5.0;`,
+    solution: `CREATE PROCEDURE dbo.sp_RegistrarEvaluacion
+    @matriculaID INT,
+    @tipoEval    VARCHAR(50),
+    @nota        DECIMAL(4,1)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @nota < 1.0 OR @nota > 7.0
+    BEGIN
+        SELECT 'Error: la nota debe estar entre 1.0 y 7.0' AS Resultado;
+        RETURN;
+    END
+
+    BEGIN TRY
+        INSERT INTO Evaluacion (MatriculaID, TipoEval, Nota)
+        VALUES (@matriculaID, @tipoEval, @nota);
+
+        SELECT 'Evaluación registrada correctamente' AS Resultado;
+    END TRY
+    BEGIN CATCH
+        SELECT 'Error al registrar: ' + ERROR_MESSAGE() AS Resultado;
+    END CATCH
+END;
+GO
+
+EXEC dbo.sp_RegistrarEvaluacion @matriculaID = 1, @tipoEval = 'Control 1', @nota = 5.0;`,
+    required: ["CREATE PROCEDURE","dbo.sp_RegistrarEvaluacion","IF @nota","RETURN","BEGIN TRY","INSERT INTO Evaluacion","END TRY","BEGIN CATCH","END CATCH","END","GO","EXEC"]
+  },
+
+  {
+    id: 23, level: 7, topic: "OUTPUT",
+    title: "SP con parámetro OUTPUT",
+    desc: `
+<p>Crea el procedimiento <code>dbo.sp_PromedioAlumno</code> con:</p>
+<ul style="margin:10px 0 0 18px;line-height:1.9">
+  <li>Entrada: <code>@alumnoID INT</code></li>
+  <li>Salida: <code>@promedio DECIMAL(4,2) OUTPUT</code></li>
+</ul>
+<p style="margin-top:10px">El SP calcula el promedio de notas del alumno (JOIN Evaluacion + Matricula) y lo guarda en el parámetro OUTPUT.</p>
+<p style="margin-top:10px">Luego, <strong>llama el SP</strong>, recibe el OUTPUT en una variable local y muestra si el alumno está aprobado o reprobado según su promedio.</p>`,
+    analogy: "📤 OUTPUT es como el vuelto del supermercado: envías el dinero (parámetro de entrada) y recibes el vuelto (parámetro OUTPUT).",
+    hints: [
+      "El parámetro OUTPUT se define así: @promedio DECIMAL(4,2) OUTPUT",
+      "Dentro del SP: SELECT @promedio = AVG(e.Nota) FROM ... WHERE m.AlumnoID = @alumnoID;",
+      "Al llamar: EXEC dbo.sp_PromedioAlumno @alumnoID = 2, @promedio = @miPromedio OUTPUT;",
+      "DEBES declarar la variable antes del EXEC: DECLARE @miPromedio DECIMAL(4,2);"
+    ],
+    startCode: `-- Crea el procedimiento con OUTPUT
+CREATE PROCEDURE dbo.sp_PromedioAlumno
+    @alumnoID INT,
+    @promedio DECIMAL(4,2) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    -- Calcula el promedio:
+    
+    
+    -- Maneja NULL:
+    IF @promedio IS NULL SET @promedio = 0;
+END;
+GO
+
+-- Llama el SP y usa el resultado:
+DECLARE @miPromedio DECIMAL(4,2);
+
+EXEC dbo.sp_PromedioAlumno
+    @alumnoID = 2,
+    @promedio = @miPromedio OUTPUT;
+
+-- IF según el promedio:
+`,
+    solution: `CREATE PROCEDURE dbo.sp_PromedioAlumno
+    @alumnoID INT,
+    @promedio DECIMAL(4,2) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT @promedio = AVG(e.Nota)
+    FROM Evaluacion e
+    INNER JOIN Matricula m ON m.MatriculaID = e.MatriculaID
+    WHERE m.AlumnoID = @alumnoID;
+
+    IF @promedio IS NULL SET @promedio = 0;
+END;
+GO
+
+DECLARE @miPromedio DECIMAL(4,2);
+
+EXEC dbo.sp_PromedioAlumno
+    @alumnoID = 2,
+    @promedio = @miPromedio OUTPUT;
+
+IF @miPromedio >= 4.0
+    SELECT @miPromedio AS Promedio, 'Alumno aprobado' AS Estado;
+ELSE
+    SELECT @miPromedio AS Promedio, 'Alumno reprobado' AS Estado;`,
+    required: ["CREATE PROCEDURE","OUTPUT","@promedio = AVG","INNER JOIN","WHERE m.AlumnoID","END","GO","DECLARE @miPromedio","EXEC","OUTPUT","IF @miPromedio"]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════
+//  ESTADO DE LA APP
+// ═══════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'tsql_done';
+let done = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+let currentIdx = 0;
+let hintIndex  = 0;
+let editor;
+
+// ═══════════════════════════════════════════════════════════
+//  INICIALIZACIÓN
+// ═══════════════════════════════════════════════════════════
+
+window.addEventListener('DOMContentLoaded', () => {
+  editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+    mode: 'text/x-mssql',
+    theme: 'dracula',
+    lineNumbers: true,
+    indentWithTabs: false,
+    tabSize: 4,
+    lineWrapping: true,
+    autofocus: true,
+    matchBrackets: true,
+    styleActiveLine: true,
+    extraKeys: { 'Ctrl-Enter': () => verify() }
+  });
+
+  buildSidebar();
+  loadExercise(0);
+
+  document.getElementById('check-btn').addEventListener('click', verify);
+  document.getElementById('hint-btn').addEventListener('click', showNextHint);
+  document.getElementById('next-btn').addEventListener('click', () => navigate(1));
+  document.getElementById('prev-btn').addEventListener('click', () => navigate(-1));
+  document.getElementById('clear-btn').addEventListener('click', () => {
+    editor.setValue(EXERCISES[currentIdx].startCode);
+    document.getElementById('result-area').innerHTML = '';
+    hintIndex = 0;
+    refreshHints();
+  });
+  document.getElementById('solution-toggle').addEventListener('click', toggleSolution);
+  document.getElementById('reset-progress').addEventListener('click', resetProgress);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.altKey && e.key === 'ArrowRight') navigate(1);
+    if (e.altKey && e.key === 'ArrowLeft')  navigate(-1);
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════════════════
+
+function buildSidebar() {
+  const list = document.getElementById('exercise-list');
+  list.innerHTML = '';
+
+  const groups = {};
+  EXERCISES.forEach(ex => {
+    if (!groups[ex.level]) groups[ex.level] = [];
+    groups[ex.level].push(ex);
+  });
+
+  const levelNames = {
+    1:'Nivel 1 — Variables y Conversiones',
+    2:'Nivel 2 — IF ELSE y CASE',
+    3:'Nivel 3 — WHILE',
+    4:'Nivel 4 — Variables en SQL',
+    5:'Nivel 5 — TRY/CATCH y Transaction',
+    6:'Nivel 6 — Funciones',
+    7:'Nivel 7 — Procedimientos'
+  };
+
+  Object.keys(groups).forEach(lvl => {
+    const title = document.createElement('div');
+    title.className = 'level-group-title';
+    title.textContent = levelNames[lvl] || `Nivel ${lvl}`;
+    list.appendChild(title);
+
+    groups[lvl].forEach(ex => {
+      const idx = EXERCISES.indexOf(ex);
+      const item = document.createElement('div');
+      item.className = 'ex-item' + (done.has(ex.id) ? ' done' : '') + (idx === currentIdx ? ' active' : '');
+      item.dataset.idx = idx;
+
+      const icon = document.createElement('span');
+      icon.className = 'ex-icon';
+      icon.textContent = done.has(ex.id) ? '✅' : '○';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'ex-title';
+      titleEl.textContent = ex.title;
+
+      const num = document.createElement('span');
+      num.className = 'ex-num';
+      num.textContent = `#${ex.id}`;
+
+      item.appendChild(icon);
+      item.appendChild(titleEl);
+      item.appendChild(num);
+      item.addEventListener('click', () => loadExercise(idx));
+      list.appendChild(item);
+    });
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = EXERCISES.length;
+  const completed = EXERCISES.filter(e => done.has(e.id)).length;
+  const pct = Math.round((completed / total) * 100);
+
+  document.getElementById('progress-text').textContent = `${completed} / ${total}`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CARGAR EJERCICIO
+// ═══════════════════════════════════════════════════════════
+
+function loadExercise(idx) {
+  currentIdx = idx;
+  hintIndex  = 0;
+  const ex = EXERCISES[idx];
+
+  // Topbar
+  document.getElementById('ex-title-top').textContent = `#${ex.id} — ${ex.title}`;
+  document.getElementById('badge-level').textContent  = `Nivel ${ex.level}`;
+  document.getElementById('badge-topic').textContent  = ex.topic;
+
+  // Enunciado
+  document.getElementById('exercise-title').textContent = ex.title;
+  document.getElementById('exercise-desc').innerHTML    = ex.desc;
+
+  // Analogía
+  const anaWrap = document.getElementById('analogy-box-wrap');
+  if (ex.analogy) {
+    anaWrap.innerHTML = `<div class="analogy-box"><strong>💡 Recuerda</strong>${ex.analogy}</div>`;
+  } else {
+    anaWrap.innerHTML = '';
+  }
+
+  // Hints
+  refreshHints();
+
+  // Solución
+  document.getElementById('solution-code').textContent = ex.solution;
+  document.getElementById('solution-code').style.display = 'none';
+  document.getElementById('solution-toggle').textContent = '👁 Ver solución de referencia';
+
+  // Editor
+  const saved = localStorage.getItem(`tsql_code_${ex.id}`);
+  editor.setValue(saved || ex.startCode);
+  setTimeout(() => editor.refresh(), 50);
+
+  // Limpiar resultado
+  document.getElementById('result-area').innerHTML = '';
+
+  // Actualizar sidebar
+  document.querySelectorAll('.ex-item').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.idx) === idx);
+  });
+
+  // Botones nav
+  document.getElementById('prev-btn').disabled = idx === 0;
+  document.getElementById('next-btn').disabled = idx === EXERCISES.length - 1;
+  document.getElementById('prev-btn').style.opacity = idx === 0 ? '.35' : '1';
+  document.getElementById('next-btn').style.opacity = idx === EXERCISES.length - 1 ? '.35' : '1';
+
+  // Scroll sidebar
+  const activeItem = document.querySelector('.ex-item.active');
+  if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HINTS
+// ═══════════════════════════════════════════════════════════
+
+function refreshHints() {
+  const ex = EXERCISES[currentIdx];
+  const list = document.getElementById('hints-list');
+  list.innerHTML = '';
+  ex.hints.forEach((h, i) => {
+    const div = document.createElement('div');
+    div.className = 'hint-item' + (i < hintIndex ? ' visible' : '');
+    div.innerHTML = `<strong>Pista ${i+1}:</strong> ${h}`;
+    list.appendChild(div);
+  });
+}
+
+function showNextHint() {
+  const ex = EXERCISES[currentIdx];
+  if (hintIndex < ex.hints.length) {
+    hintIndex++;
+    refreshHints();
+    const hints = document.querySelectorAll('.hint-item');
+    if (hints[hintIndex - 1]) hints[hintIndex - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    showResult('warn', '💡 Ya mostraste todas las pistas disponibles.');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  VERIFICACIÓN
+// ═══════════════════════════════════════════════════════════
+
+function verify() {
+  const ex     = EXERCISES[currentIdx];
+  const code   = editor.getValue();
+  const upper  = code.toUpperCase().replace(/\s+/g, ' ');
+
+  // Guarda el código del estudiante
+  localStorage.setItem(`tsql_code_${ex.id}`, code);
+
+  // Verificación por palabras clave requeridas
+  const missing = ex.required.filter(kw => !upper.includes(kw.toUpperCase()));
+
+  if (missing.length === 0) {
+    // Verificación adicional: mínimo de caracteres escritos
+    const typed = code.replace(/--[^\n]*/g, '').trim();
+    if (typed.length < 30) {
+      showResult('warn', '⚠️ Tu código parece muy corto. Asegúrate de escribir la solución completa.');
+      return;
+    }
+
+    markDone(ex.id);
+    showResult('ok', '✅ ¡Excelente! Tu código contiene todos los elementos necesarios. Puedes compararlo con la solución de referencia.');
+    buildSidebar();
+    document.querySelectorAll('.ex-item').forEach(el => {
+      el.classList.toggle('active', parseInt(el.dataset.idx) === currentIdx);
+    });
+
+    // Verificar si completó todo
+    if (done.size === EXERCISES.length) {
+      setTimeout(() => document.getElementById('done-overlay').classList.add('show'), 800);
+    }
+  } else {
+    const list = missing.slice(0, 3).map(k => `<code style="background:#1e2535;padding:1px 5px;border-radius:3px">${k}</code>`).join(', ');
+    const more = missing.length > 3 ? ` y ${missing.length - 3} más...` : '';
+    showResult('err', `❌ Faltan elementos clave en tu código: ${list}${more}`);
+  }
+}
+
+function markDone(id) {
+  done.add(id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...done]));
+  updateProgress();
+}
+
+function showResult(type, html) {
+  const area = document.getElementById('result-area');
+  area.innerHTML = `<div class="result-msg result-${type === 'ok' ? 'ok' : type === 'err' ? 'err' : 'warn'}">${html}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SOLUCIÓN
+// ═══════════════════════════════════════════════════════════
+
+function toggleSolution() {
+  const code = document.getElementById('solution-code');
+  const btn  = document.getElementById('solution-toggle');
+  const isVisible = code.style.display !== 'none';
+  code.style.display = isVisible ? 'none' : 'block';
+  btn.textContent = isVisible ? '👁 Ver solución de referencia' : '🙈 Ocultar solución';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NAVEGACIÓN
+// ═══════════════════════════════════════════════════════════
+
+function navigate(dir) {
+  const next = currentIdx + dir;
+  if (next >= 0 && next < EXERCISES.length) loadExercise(next);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RESET
+// ═══════════════════════════════════════════════════════════
+
+function resetProgress() {
+  if (!confirm('¿Reiniciar todo el progreso? Se borrarán los ejercicios completados y tu código guardado.')) return;
+  done.clear();
+  localStorage.removeItem(STORAGE_KEY);
+  EXERCISES.forEach(ex => localStorage.removeItem(`tsql_code_${ex.id}`));
+  buildSidebar();
+  loadExercise(currentIdx);
+}
+</script>
+</body>
+</html>
